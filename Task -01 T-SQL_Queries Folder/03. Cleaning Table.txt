@@ -1,0 +1,84 @@
+--Clean Visa Applications(D01)
+
+DROP TABLE IF EXISTS dbo.VisaOutcomes_D01_clean;
+GO
+
+SELECT
+    TRY_CONVERT(INT, Year) AS Year,
+    LTRIM(RTRIM(Quarter)) AS Quarter,
+    LTRIM(RTRIM(Nationality)) AS Nationality,
+    LTRIM(RTRIM(Region)) AS Region,
+    LTRIM(RTRIM(Age)) AS Age,
+    LTRIM(RTRIM(Sex)) AS Sex,
+    LTRIM(RTRIM([Applicant type])) AS Applicant_Type,
+    LTRIM(RTRIM(UASC)) AS UASC,
+    LTRIM(RTRIM([Location of claim])) AS Location_Of_Claim,
+    TRY_CONVERT(INT, REPLACE(Claims, ',', '')) AS Applications
+INTO dbo.VisaOutcomes_D01_clean
+FROM dbo.stg_VisaOutcomes_D01
+WHERE TRY_CONVERT(INT, Year) IS NOT NULL;
+GO
+
+--Clean Visa Decisions(D02)
+
+DROP TABLE IF EXISTS dbo.VisaOutcomes_D02_clean;
+GO
+
+SELECT
+    TRY_CONVERT(INT, Year) AS Year,
+    LTRIM(RTRIM(Quarter)) AS Quarter,
+    LTRIM(RTRIM(Nationality)) AS Nationality,
+    LTRIM(RTRIM(Region)) AS Region,
+    LTRIM(RTRIM([Case Outcome group])) AS Case_Outcome_Group,
+    LTRIM(RTRIM([case Outcome])) AS Case_Outcome,
+    LTRIM(RTRIM(Age)) AS Age,
+    LTRIM(RTRIM(Sex)) AS Sex,
+    LTRIM(RTRIM([Applicant Type])) AS Applicant_Type,
+    LTRIM(RTRIM(UASC)) AS UASC,
+    TRY_CONVERT(INT, REPLACE(Decisions, ',', '')) AS Decisions
+INTO dbo.VisaOutcomes_D02_clean
+FROM dbo.stg_VisaOutcomes_D02
+WHERE TRY_CONVERT(INT, Year) IS NOT NULL;
+GO
+
+--Clean Asylum Applications 
+
+DROP TABLE IF EXISTS dbo.Asylum_Application_clean;
+GO
+
+SELECT
+    TRY_CONVERT(INT, Year) AS Year,
+    LTRIM(RTRIM(Quarter)) AS Quarter,
+    LTRIM(RTRIM(nationality)) AS Nationality,
+    LTRIM(RTRIM(Region)) AS Region,
+    LTRIM(RTRIM([visa Type group])) AS Visa_Type_Group,
+    LTRIM(RTRIM([Visa type])) AS Visa_Type,
+    LTRIM(RTRIM([Visa Type subgroup])) AS Visa_Type_Subgroup,
+    LTRIM(RTRIM([Applicant Type])) AS Applicant_Type,
+    TRY_CONVERT(INT, REPLACE(Applications, ',', '')) AS Applications
+INTO dbo.Asylum_Application_clean
+FROM dbo.stg_Asylum_Application
+WHERE TRY_CONVERT(INT, Year) IS NOT NULL;
+GO
+
+--Clean Asylum outcomes 
+
+DROP TABLE IF EXISTS dbo.Asylum_Outcomes_clean;
+GO
+
+SELECT
+    TRY_CONVERT(INT, Year) AS Year,
+    LTRIM(RTRIM(Quarter)) AS Quarter,
+    LTRIM(RTRIM(Nationality)) AS Nationality,
+    LTRIM(RTRIM(Region)) AS Region,
+    LTRIM(RTRIM([Visa Type])) AS Visa_Type,
+    LTRIM(RTRIM([Visa Type subgroup])) AS Visa_Type_Subgroup,
+    LTRIM(RTRIM([applicant Type])) AS Applicant_Type,
+    LTRIM(RTRIM([Case outcome])) AS Case_Outcomes,
+    TRY_CONVERT(INT, REPLACE(Decisions, ',', '')) AS Decisions
+INTO dbo.Asylum_Outcomes_clean
+FROM dbo.stg_Asylum_Outcomes
+WHERE TRY_CONVERT(INT, Year) IS NOT NULL;
+GO
+
+

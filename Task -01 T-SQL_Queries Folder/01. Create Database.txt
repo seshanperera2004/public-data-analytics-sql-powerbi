@@ -1,0 +1,6 @@
+--Creating the Database
+CREATE DATABASE UK_Immigration_Analysis;
+GO
+
+USE UK_Immigration_Analysis;
+GO

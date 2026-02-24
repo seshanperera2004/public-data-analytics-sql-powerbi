@@ -1,0 +1,15 @@
+USE UK_Immigration_Analysis;
+GO
+
+-- Drop staging tables if they exist
+DROP TABLE IF EXISTS dbo.stg_VisaOutcomes_D01;
+DROP TABLE IF EXISTS dbo.stg_VisaOutcomes_D02;
+DROP TABLE IF EXISTS dbo.stg_Asylum_Application;
+DROP TABLE IF EXISTS dbo.stg_Asylum_Outcomes;
+
+-- Create staging copies (raw snapshots)
+SELECT * INTO dbo.stg_VisaOutcomes_D01 FROM dbo.VisaOutcomes_D01;
+SELECT * INTO dbo.stg_VisaOutcomes_D02 FROM dbo.VisaOutcomes_D02;
+SELECT * INTO dbo.stg_Asylum_Application FROM dbo.Asylum_Applications;
+SELECT * INTO dbo.stg_Asylum_Outcomes FROM dbo.Asylum_Outcomes;
+GO

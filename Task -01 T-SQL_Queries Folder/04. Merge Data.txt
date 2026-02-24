@@ -1,0 +1,87 @@
+--Merge Visa Data
+
+IF OBJECT_ID('dbo.vw_Visa','V') IS NOT NULL DROP VIEW dbo.vw_Visa;
+GO
+
+CREATE VIEW dbo.vw_Visa AS
+SELECT
+    a.Year,
+    a.Quarter,
+    a.Nationality,
+    a.Region,
+    a.Age,
+    a.Sex,
+    a.Applicant_Type,
+    a.UASC,
+    a.Location_Of_Claim,
+    a.Applications,
+    ISNULL(b.Decisions, 0) AS Decisions,
+    b.Case_Outcome_Group,
+    b.Case_Outcome
+FROM dbo.VisaOutcomes_D01_clean a
+LEFT JOIN dbo.VisaOutcomes_D02_clean b
+    ON a.Year = b.Year
+    AND ISNULL(a.Quarter,'') = ISNULL(b.Quarter,'')
+    AND ISNULL(a.Nationality,'') = ISNULL(b.Nationality,'')
+    AND ISNULL(a.Region,'') = ISNULL(b.Region,'');
+GO
+
+--Merge  Asylum Data 
+
+IF OBJECT_ID('dbo.vw_Asylum','V') IS NOT NULL DROP VIEW dbo.vw_Asylum;
+GO
+
+CREATE VIEW dbo.vw_Asylum AS
+SELECT
+    a.Year,
+    a.Quarter,
+    a.Nationality,
+    a.Region,
+    a.Visa_Type,
+    a.Visa_Type_Subgroup,
+    a.Applicant_Type,
+    a.Applications,
+    ISNULL(b.Decisions, 0) AS Decisions,
+    b.Case_Outcomes
+FROM dbo.Asylum_Application_clean a
+LEFT JOIN dbo.Asylum_Outcomes_clean b
+    ON a.Year = b.Year
+    AND ISNULL(a.Quarter,'') = ISNULL(b.Quarter,'')
+    AND ISNULL(a.Nationality,'') = ISNULL(b.Nationality,'')
+    AND ISNULL(a.Region,'') = ISNULL(b.Region,'');
+GO
+
+--Create Index For power BI
+
+CREATE INDEX IX_Visa_YearNat ON dbo.VisaOutcomes_D01_clean (Year, Nationality);
+CREATE INDEX IX_Asylum_YearNat ON dbo.Asylum_Application_clean (Year, Nationality);
+GO
+
+--Create Nationality Table 
+
+-- Drop table if already exists
+DROP TABLE IF EXISTS dbo.DimNationality;
+GO
+
+-- Create clean dimension table of unique nationalities
+SELECT DISTINCT
+    LTRIM(RTRIM(Nationality)) AS Nationality,
+    UPPER(LTRIM(RTRIM(Nationality))) AS Nationality_Key
+INTO dbo.DimNationality
+FROM (
+    SELECT Nationality FROM dbo.VisaOutcomes_D01_clean
+    UNION
+    SELECT Nationality FROM dbo.VisaOutcomes_D02_clean
+    UNION
+    SELECT Nationality FROM dbo.Asylum_Application_clean
+    UNION
+    SELECT Nationality FROM dbo.Asylum_Outcomes_clean
+) AS AllNats
+WHERE Nationality IS NOT NULL
+  AND LTRIM(RTRIM(Nationality)) <> '';
+GO
+
+-- Add primary key (optional)
+ALTER TABLE dbo.DimNationality
+ADD NationalityID INT IDENTITY(1,1) PRIMARY KEY;
+GO
